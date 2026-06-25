@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ume — Resultado Testes Réguas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  :root {
+    --bg:#F8FAFC; --surface:#FFFFFF; --text:#0F172A; --muted:#64748B; --border:#E2E8F0;
+    --radius:12px; --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+  .topbar-brand{display:flex;align-items:center;gap:10px;}
+  .topbar-logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#7C3AED,#2563EB);display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .topbar-title{font-size:15px;font-weight:600;}
+  .topbar-sub{font-size:12px;color:var(--muted);}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+  .badge-update{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+  .btn{padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;border-radius:8px;border:none;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+  .btn:hover{opacity:.85;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn-primary{background:var(--text);color:#fff;}
+  .btn-google{background:#fff;color:#374151;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.1);}
+  .main{max-width:1400px;margin:0 auto;padding:32px;}
+  .login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;gap:24px;text-align:center;}
+  .login-logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#7C3AED,#2563EB);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto;}
+  .login-title{font-size:24px;font-weight:700;}
+  .login-sub{font-size:14px;color:var(--muted);max-width:400px;}
+  .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:16px;}
+  .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:#7C3AED;border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-text{color:var(--muted);font-size:14px;}
+  .section-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;margin-top:36px;}
+  .section-header:first-child{margin-top:0;}
+  .section-icon{width:32px;height:32px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .section-title{font-size:15px;font-weight:600;}
+  .section-sub{font-size:12px;color:var(--muted);margin-left:auto;}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);}
+  .tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0;border:1px solid transparent;border-bottom:none;margin-bottom:-1px;background:transparent;transition:all .15s;}
+  .tab:hover{color:var(--text);background:var(--bg);}
+  .tab.active{color:var(--text);background:var(--surface);border-color:var(--border);}
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+  .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+  .chart-title{font-size:13px;font-weight:600;margin-bottom:16px;}
+  .chart-wrap{position:relative;height:220px;}
+  .table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{background:#F1F5F9;padding:10px 14px;text-align:left;font-weight:600;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--border);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover td{background:var(--bg);}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;}
+  .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);}
+  .kpi-label{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+  .kpi-num{font-size:26px;font-weight:700;line-height:1.1;margin:6px 0 2px;font-family:'JetBrains Mono',monospace;}
+  .kpi-pct{font-size:13px;color:var(--muted);}
+  .regua-pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .roi-pos{color:#16A34A;font-weight:700;}
+  .roi-neg{color:#DC2626;font-weight:700;}
+  .error-box{background:#FEF2F2;border:1px solid #FECACA;border-radius:var(--radius);padding:20px;color:#B91C1C;font-size:14px;margin-top:16px;}
+  .user-chip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:4px 12px 4px 4px;}
+  .user-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;}
+  .user-name{font-size:12px;font-weight:500;}
+  @media(max-width:900px){.charts-row{grid-template-columns:1fr;}.kpi-grid{grid-template-columns:1fr 1fr;}.main{padding:16px;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">🧪</div>
+    <div>
+      <div class="topbar-title">Ume — Resultado Testes Réguas</div>
+      <div class="topbar-sub">P2 · PQ · Grupos Controle</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge-update" id="updateTime"></span>
+    <button class="btn btn-primary" id="btnRefresh" onclick="carregarDados()" style="display:none">
+      <span id="refreshIcon">↻</span> Atualizar
+    </button>
+    <div id="userChip" style="display:none" class="user-chip">
+      <img id="userAvatar" class="user-avatar" src="" alt="">
+      <span id="userName" class="user-name"></span>
+    </div>
+    <button class="btn btn-google" id="btnLogout" onclick="logout()" style="display:none">Sair</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- LOGIN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-logo">🧪</div>
+    <div class="login-title">Resultado Testes Réguas</div>
+    <div class="login-sub">Faça login com sua conta Google para acessar o dashboard de réguas de recompra.</div>
+    <button class="btn btn-google" id="btnLogin" onclick="login()" style="font-size:14px;padding:12px 24px">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/></svg>
+      Entrar com Google
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loadingScreen" style="display:none">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">Autenticando...</div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div id="content" style="display:none">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('p2',this)">📦 P2 — Pós 2ª Parcela</button>
+      <button class="tab"        onclick="switchTab('pq',this)">✅ PQ — Pós Quitação</button>
+    </div>
+
+    <!-- PAINEL P2 -->
+    <div id="panel-p2">
+      <div class="charts-row">
+        <div class="chart-card"><div class="chart-title">% Entrega por Grupo — P2</div><div class="chart-wrap"><canvas id="chart-p2-entrega"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">% Recompra vs Controle — P2</div><div class="chart-wrap"><canvas id="chart-p2-recompra"></canvas></div></div>
+      </div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr>
+            <th>Grupo</th><th>Clientes</th><th>Disparos</th><th>Entregues</th>
+            <th>Falhas</th><th>% Entrega</th><th>Recompraram</th><th>% Recompra</th>
+            <th>Valor Originado</th><th>Valor Gasto</th><th>ROI</th>
+            <th>WPP</th><th>SMS</th><th>Push</th><th>RCS</th>
+          </tr></thead>
+          <tbody id="tbody-p2"></tbody>
+        </table>
+      </div>
+      <div class="section-header" style="margin-top:24px">
+        <div class="section-icon">⚪</div>
+        <div class="section-title">Grupo Controle — P2</div>
+        <div class="section-sub">Sem comunicação · <span id="ctrl-p2-n">—</span> clientes</div>
+      </div>
+      <div class="kpi-grid" id="ctrl-p2-cards"></div>
+    </div>
+
+    <!-- PAINEL PQ -->
+    <div id="panel-pq" style="display:none">
+      <div class="charts-row">
+        <div class="chart-card"><div class="chart-title">% Entrega por Grupo — PQ</div><div class="chart-wrap"><canvas id="chart-pq-entrega"></canvas></div></div>
+        <div class="chart-card"><div class="chart-title">% Recompra vs Controle — PQ</div><div class="chart-wrap"><canvas id="chart-pq-recompra"></canvas></div></div>
+      </div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead><tr>
+            <th>Grupo</th><th>Clientes</th><th>Disparos</th><th>Entregues</th>
+            <th>Falhas</th><th>% Entrega</th><th>Recompraram</th><th>% Recompra</th>
+            <th>Valor Originado</th><th>Valor Gasto</th><th>ROI</th>
+            <th>WPP</th><th>SMS</th><th>Push</th><th>RCS</th>
+          </tr></thead>
+          <tbody id="tbody-pq"></tbody>
+        </table>
+      </div>
+      <div class="section-header" style="margin-top:24px">
+        <div class="section-icon">⚪</div>
+        <div class="section-title">Grupo Controle — PQ</div>
+        <div class="section-sub">Sem comunicação · <span id="ctrl-pq-n">—</span> clientes</div>
+      </div>
+      <div class="kpi-grid" id="ctrl-pq-cards"></div>
+    </div>
+
+    <div id="errorBox" style="display:none" class="error-box"></div>
+  </div>
+
+</div>
+
+<script>
+// ── Configuração ─────────────────────────────────────────────
+const CLIENT_ID  =  + CLIENT_ID + ;
+const BQ_PROJECT =  + BQ_PROJECT + ;
+const BQ_LOCATION=  + BQ_LOCATION + ;
+const SCOPES     = 'https://www.googleapis.com/auth/bigquery.readonly';
+
+const FLUXOS_P2 = {
+  '200000037335140': 'G1 - Desconto 10% (lim R$20)',
+  '200000037384819': 'G2 - CashBack 10% (lim R$20)',
+  '200000037385825': 'G3 - Desconto 30% (lim R$80)',
+  '200000037392781': 'G4 - Incentivo Sem Desconto'
+};
+const FLUXOS_PQ = {
+  '200000037575524': 'G1 - Desconto 10% (lim R$20)',
+  '200000037575960': 'G2 - CashBack 10% (lim R$20)',
+  '200000037576134': 'G3 - Desconto 30% (lim R$80)',
+  '200000037576371': 'G4 - Incentivo Sem Desconto'
+};
+const DESCONTOS = {
+  '200000037335140':{cap:20,pct:.10},'200000037384819':{cap:20,pct:.10},
+  '200000037385825':{cap:80,pct:.30},'200000037392781':{cap:0, pct:0  },
+  '200000037575524':{cap:20,pct:.10},'200000037575960':{cap:20,pct:.10},
+  '200000037576134':{cap:80,pct:.30},'200000037576371':{cap:0, pct:0  }
+};
+const IDS_PQ = [11179718,391793,11308825,11719530,11721136,12931177,14467059,14566236,14659374,11179218,13108108,10953277,12678759,14381282,11797857,15131287,15198636,11700627,14594254,15313858,13239565,15386939,15410342,11272492,12728654,15658832,15660692,11210749,15890101,16005017,16018930,16021957,16027872,16064636,11459531,10931701,11146963,10989284,16302318,16329742,15906926,16396267,12717160,16470444,16473666,16486653,13313350,16573324,16618502,16618994,16619808,16621407,16622430,16627121,16628787,16629788,13809380,16631397,16633902,16635262,16636196,16638129,16639629,16640327,16644368,16287951,16650153,16655817,16660299,16660329,14880030,16083238,16670476,16673550,13037150,16676002,16677612,16678650,16679426,16680202,16680780,16681513,16674621,15829693,16683207,16683700,16683916,16684658,16684915,16386575,16685288,16687758,16689900,16691562,10934088,16696643,16698753,16699179,16213461,16699479,16702110,16703840,16708892,16709733,16711636,16713302,16714382,11287725,16716274,16718628,1289778,16720345,16064419,16722730,14507857,16726307,16727118,16728361,11198309,16729552,16730974,16731646,16732859,16733181,15505372,16735346,16736035,16737264,16737533,16739370,16744535,15134035,16752307,16753197,11148956,16758289,16758879,16759113,16759957,16760349,16761049,12685826,16763178,16763095,16764765,16766083,16766127,16767095,16767919,16773121,16777160,16781855,16782246,11328197,15322046,13164278,16790001,16792252,16793435,16793920,16794218,16795772,11232136,16805112,16808748,16808839,16791251,16191767,16813608,16815147,16816646,16817179,14464981,16819921,15901323,16826962,13309627,14714068,16827624,11380462,16829704,12700674,16832686,16834531,16837732,16841818,16843448,16843799,948530,16844017,16846393,16847308,16849574,14317834,16850034,16850650,16850739,15757386,16855548,16856567,13302447,15180437,16857568,16857892,16858814,16859448,16859542,16860409,16860583,16861796,16862601,16862944,16863208,16863681,16863741,16864869,16865847,16868981,16870998,16871461,16875415,16875893,16877638,16879415,16881031,16885353,16891704,16893231,16894156,16897980,16903846,16904863,16906580,11333045,16909516,16911338,16912659,16914816,16919627,16920715,16921294,16921367,16461821,16922425,16923788,16926069,16927421,16788617,16928794,16441457,16930019,16930497,16931159,16931621,16932653,16932758,16933083,16936578,16937255,16937397,16706981,16937593,16940352,16940693,16941259,16941934,16942752,16943748,16944429,16945977,16949745,14441883,16951154,16952612,14721879,16954652,16956039,16956297,16957013,16958843,16961082,13270953,16971862,16972638,16974200,16976977,16979143,16982594,16987892,16990210,16990423,16990669,16992964,15510543,16996000,16996185,16996436,16997921,16998574,16998614,16998832,16999281,17000413,17000805,17000936,17001018,14525319,17001139,17001576,17002654,17002716,17002933,17004618,17007054,16445374,12598240,17009714,17011418,17013727,17014181,17015392,17020547,17023165,17028269,17030932,11202208,17038605,17039308,12836853,12930850,17049916,17050198,17051762,16641402,17058359,17058430,10944904,17059221,17059812,17061480,17062604,17063717,14730732,17073128,17075386,17076255,17077492,17078502,11240029,17085281,13022084,17091328,17099668,17099819,17103434,17103446,17103944,17104032,17122069,17122129,17122272,17122775,17123238,17124784,14833351,17125823,17120733,11514827,17018303,13163090,13088577,17135778,17135933,17136024,15532450,15704197,17150412,15733002,12579420,11436558,17167872,17177869,17182817,14367413,17187645,17188134,17188859,17194418,16988578,17195264,17195405,17196519,17197007,17197530,17199393,17203088,10901254,17204107,17205166,17207173,17209308,17211350,16366896,17212179,16326281,17215037,17215403,11709965,17215573,17216107,17216289,13732252,17224323,17239324,17234441,17241310,17246884,17247898,13130203,17250588,17253053,17254761,17256056,17264507,17269072,17270622,12185256,17278991,17266211,17279212,17280968,17282068,17282307,17284028,17284673,17284897,11412040,17285687,17287142,17288605,17289259,16028977,15408471,17293066,17296107,17267406,17302567,17303882,17310216,17319617,17325220,17326057,12289007,15823479,17359920,17363754,17368023,17370431,17372540,17373613,11097965,17378517,17379537,17381691,17383885,17384423,17391167,17393725,17403756,17403887,17403798,17406893,17411640,13440285,17433018,17433458,17434435,17439258,17440049,17446349,17448087,17453521,17454771,17455982,17458101,17459367,17466944,17504923,17292092,17510792,17519951,17520701,15500394,17525058,17525561,17532148,17535745,16433045,17537586,17537577,17564108,17564379,17565299,17576421,17589221,17589546,17590289,17591955,12985773,17604381,17605388,15667820,17617556,17618253,17619506,17620148,17624166,17624660,17625567,11155140,17628917,212456,17651909,17653701,17654406,17657370,17664753,12403106,13195734,17682742,17016329,17692453,17703069,17703130,14321996,17708364,11693482,17690374,11465103,17714097,17714272,17715697,15584771,17730985,17737286,10890150,17739399,17654739,17754550,17759361,17772814,10917814,17790688,17030765,17793322,17794579,17795263,17796521,17796941,17799916,17800121,11093512,16556586,17809444,17809927,17813086,17813908,17820332,12694749,17830192,8373966,17839199,16035344,17848731,17860503,17873879,17876711,17877212,17879036,15258260,17885884,17886066,17911559,17914534,11451343,17926734,15292908,17933827,17934029,17934231,17937474,10961907,17941033,17941160,17942333,17948486,17949977,17953118,17955407,17961300,17961991,17963276,17963695,17966856,17967620,17970534,17971174,17971471,17972759,17981956,17982866,17989463,16707468,17993252,18002470,17139993,18005870,18011077,18012698,18024057,18035990,18038315,18044332,15364795,18056322,18057386,18060125,18065074,15990582,18073418,14505000,18088730,17089361,18095466,18096378,15782941,18112064,18117873,17869321,18035695,18120084,18133906,18142153,18157435,18168958,18172588,18175784,18188589,18190371,18198175,16956794,15389422,18213358,18220416,18224104,18224575,18237269,18237494,18245698,18253342,18264583,18270099,14493845,16058200,18270535,18273635,18246873,18309882,18310130,17761085,18384207,18405195];
+const IDS_P2 = [11734091,12764348,13245231,11134931,11300043,12963882,15374804,12735055,12909356,11208077,11019051,16260804,13029892,11452367,16436497,11345229,14831902,16553514,11274077,16753142,16770208,17010356,17057689,11435408,17144414,17153050,308186,17225662,17225984,17227811,17027711,12993810,17259346,12940343,17284989,11147540,15469499,14500508,15213371,15176247,11159751,11218145,17422489,15712399,17428139,11000315,11232805,17439508,11668644,14458653,17052641,17500946,16692172,11091355,17576127,17577632,17214719,17595712,12724727,17620985,17621751,17623652,17658268,10887733,17180196,12703163,17691465,17505508,17692780,16404859,17703427,11510181,17704967,17513892,17706588,11165906,14906988,17726011,17731594,17733008,17736507,17757056,17759272,17760584,17768622,17771119,17777636,17777790,15466425,17786350,17791479,17791684,17793547,17794054,17800615,390030,17821842,15931257,17839425,17841717,15293394,11837625,12644509,17873802,14574368,17920315,17935485,12767968,17971180,17978224,17981637,18066994,18097816,18332924];
+const CORES = {
+  'G1 - Desconto 10% (lim R$20)':'#2563EB',
+  'G2 - CashBack 10% (lim R$20)':'#7C3AED',
+  'G3 - Desconto 30% (lim R$80)':'#D97706',
+  'G4 - Incentivo Sem Desconto' :'#16A34A',
+  'Controle':'#94A3B8'
+};
+
+// ── Estado ───────────────────────────────────────────────────
+let accessToken = null;
+let tokenClient = null;
+let charts      = {};
+
+// ── Auth ─────────────────────────────────────────────────────
+function initGoogleAuth() {
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope    : SCOPES,
+    callback : (resp) => {
+      if (resp.error) { showError('Erro de autenticação: ' + resp.error); return; }
+      accessToken = resp.access_token;
+      showUserInfo();
+      carregarDados();
+    }
+  });
+}
+
+function login() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('loadingScreen').style.display = 'flex';
+  document.getElementById('loadingText').textContent = 'Autenticando...';
+  tokenClient.requestAccessToken({prompt:'consent'});
+}
+
+function logout() {
+  google.accounts.oauth2.revoke(accessToken, () => {
+    accessToken = null;
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('content').style.display = 'none';
+    document.getElementById('userChip').style.display = 'none';
+    document.getElementById('btnLogout').style.display = 'none';
+    document.getElementById('btnRefresh').style.display = 'none';
+    document.getElementById('updateTime').textContent = '';
+  });
+}
+
+function showUserInfo() {
+  fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: {'Authorization': 'Bearer ' + accessToken}
+  }).then(r => r.json()).then(info => {
+    document.getElementById('userAvatar').src = info.picture || '';
+    document.getElementById('userName').textContent = info.name || info.email;
+    document.getElementById('userChip').style.display = 'flex';
+    document.getElementById('btnLogout').style.display = 'flex';
+    document.getElementById('btnRefresh').style.display = 'flex';
+  });
+}
+
+// ── BigQuery ─────────────────────────────────────────────────
+async function bqQuery(sql) {
+  const resp = await fetch(
+    `https://bigquery.googleapis.com/bigquery/v2/projects/${BQ_PROJECT}/queries`,
+    {
+      method : 'POST',
+      headers: {'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'},
+      body   : JSON.stringify({
+        query       : sql,
+        useLegacySql: false,
+        location    : BQ_LOCATION,
+        timeoutMs   : 180000
+      })
+    }
+  );
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message);
+
+  // Polling se não completou
+  if (!data.jobComplete) {
+    return await pollJob(data.jobReference.jobId);
+  }
+  return parseRows(data);
+}
+
+async function pollJob(jobId) {
+  const maxTries = 60;
+  for (let i = 0; i < maxTries; i++) {
+    await new Promise(r => setTimeout(r, 3000));
+    const resp = await fetch(
+      `https://bigquery.googleapis.com/bigquery/v2/projects/${BQ_PROJECT}/jobs/${jobId}/results?location=${BQ_LOCATION}`,
+      {headers: {'Authorization':'Bearer '+accessToken}}
+    );
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error.message);
+    if (data.jobComplete) return parseRows(data);
+  }
+  throw new Error('BigQuery timeout');
+}
+
+function parseRows(data) {
+  if (!data.schema) return [];
+  const fields = data.schema.fields;
+  const rows   = data.rows || [];
+  return rows.map(row => {
+    const obj = {};
+    fields.forEach((f,i) => obj[f.name] = row.f[i].v);
+    return obj;
+  });
+}
+
+// ── Carregar dados ───────────────────────────────────────────
+async function carregarDados() {
+  document.getElementById('loadingScreen').style.display = 'flex';
+  document.getElementById('content').style.display = 'none';
+  document.getElementById('loadingText').textContent = 'Consultando BigQuery...';
+  document.getElementById('btnRefresh').disabled = true;
+  document.getElementById('errorBox').style.display = 'none';
+
+  try {
+    const dataInicio   = '2026-04-24';
+    const dataFim      = new Date().toISOString().slice(0,10);
+    const templates    = [...Object.keys(FLUXOS_P2), ...Object.keys(FLUXOS_PQ)];
+    const templateList = templates.map(t => `'${t}'`).join(',');
+    const suffix       = `_TABLE_SUFFIX BETWEEN '${dataInicio.replace(/-/g,'')}' AND '${dataFim.replace(/-/g,'')}'`;
+
+    document.getElementById('loadingText').textContent = 'Buscando disparos e entregas...';
+    const rowsFluxos = await bqQuery(sqlFluxos(templateList, suffix, dataInicio, dataFim));
+
+    document.getElementById('loadingText').textContent = 'Buscando grupo controle...';
+    const rowsControle = await bqQuery(sqlControle(dataInicio));
+
+    const fluxos   = processarFluxos(rowsFluxos);
+    const controle = processarControle(rowsControle);
+
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    document.getElementById('updateTime').textContent = 'Atualizado: ' + new Date().toLocaleString('pt-BR');
+    document.getElementById('btnRefresh').disabled = false;
+
+    const p2    = fluxos.filter(r => r.regua === 'P2');
+    const pq    = fluxos.filter(r => r.regua === 'PQ');
+    const ctrlP2 = controle.find(r => r.regua === 'P2') || {};
+    const ctrlPQ = controle.find(r => r.regua === 'PQ') || {};
+
+    renderTabela('p2', p2);
+    renderTabela('pq', pq);
+    renderControle('p2', ctrlP2);
+    renderControle('pq', ctrlPQ);
+    renderCharts('p2', p2, ctrlP2);
+    renderCharts('pq', pq, ctrlPQ);
+
+  } catch(e) {
+    document.getElementById('loadingScreen').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    document.getElementById('errorBox').style.display = 'block';
+    document.getElementById('errorBox').textContent = '❌ Erro: ' + e.message;
+    document.getElementById('btnRefresh').disabled = false;
+  }
+}
+
+// ── SQLs ─────────────────────────────────────────────────────
+function sqlFluxos(templateList, suffix, dataInicio, dataFim) {
+  return `
+WITH front_disparo AS (
+  SELECT
+    CAST(template_id AS STRING) AS template_id,
+    CAST(id_cliente AS INT64) AS id_cliente,
+    regua_nome,
+    DATE(enviado_em,'America/Sao_Paulo') AS data_disparo,
+    CAST(id_ume_outbound_message AS STRING) AS id_ume_outbound_message
+  FROM \`prd-ume-data.bronze_collections.tb_reguas_envios_log\`
+  WHERE CAST(template_id AS STRING) IN (${templateList})
+    AND DATE(enviado_em,'America/Sao_Paulo') >= '${dataInicio}'
+    AND DATE(enviado_em,'America/Sao_Paulo') <= '${dataFim}'
+    AND id_ume_outbound_message != ''
+),
+eventos_raw AS (
+  SELECT
+    JSON_VALUE(r.callbackdata,'$.id_ume_outbound_message') AS id_ume_raw,
+    SAFE_CAST(JSON_VALUE(r.callbackdata,'$.externalPersonId') AS INT64) AS external_person_id,
+    COALESCE(r.channel, r.integrationtype,
+      IF(r.interactiontype IS NOT NULL AND r.channel IS NULL AND r.integrationtype IS NULL,'RCS',NULL)
+    ) AS channel,
+    r.status.groupname AS status_group,
+    r.error.name AS error_name,
+    r.doneat, r.seenat,
+    IF(r.error.name IS NOT NULL AND (r.error.name='MESSAGE_CANCELED' OR r.error.name LIKE '%canceled%'),1,0) AS cancelado,
+    IF(r.status.groupname IN ('UNDELIVERABLE','EXPIRED','REJECTED')
+       AND NOT(r.error.name='MESSAGE_CANCELED' OR r.error.name LIKE '%canceled%'),1,0) AS erro_real,
+    IF(r.status.groupname='DELIVERED',1,0) AS entregue
+  FROM \`prd-ume-data.prd_infobip_events.run_googleapis_com_stdout_*\` t,
+       UNNEST(t.jsonPayload.results) r
+  WHERE ${suffix}
+    AND JSON_VALUE(r.callbackdata,'$.id_ume_outbound_message') IS NOT NULL
+),
+eventos_dedup AS (
+  SELECT * EXCEPT(rn) FROM (
+    SELECT *, ROW_NUMBER() OVER (
+      PARTITION BY id_ume_raw, external_person_id, channel
+      ORDER BY entregue DESC, erro_real ASC, cancelado ASC, doneat DESC
+    ) rn FROM eventos_raw
+    WHERE external_person_id IS NOT NULL AND channel IS NOT NULL
+      AND doneat IS NOT NULL AND seenat IS NULL
+  ) WHERE rn = 1
+),
+eventos_agg AS (
+  SELECT id_ume_raw, external_person_id,
+    COUNTIF(channel='WHATSAPP' AND entregue=1) AS enviados_wpp,
+    COUNTIF(channel='SMS'      AND entregue=1) AS enviados_sms,
+    COUNTIF(channel='PUSH'     AND entregue=1) AS enviados_push,
+    COUNTIF(channel='RCS'      AND entregue=1) AS enviados_rcs,
+    COUNTIF(entregue=1)  AS entregues,
+    COUNTIF(erro_real=1) AS erros_reais,
+    COUNTIF(cancelado=1) AS cancelados,
+    COUNT(*)             AS total_tentativas
+  FROM eventos_dedup GROUP BY 1,2
+),
+contratos_pos AS (
+  SELECT c.borrowerId AS id_cliente,
+    SUM(c.principal) AS valor_originado,
+    COUNT(*) AS qtd_contratos
+  FROM \`prd-ume-data.prd_datastore_public.contracts\` c
+  INNER JOIN \`prd-ume-data.prd_datastore_public.proposals\` p
+    ON p.contractId = c.id AND p.wasAccepted = TRUE
+  WHERE c.canceledOn IS NULL AND DATE(c.createdOn) >= '${dataInicio}'
+  GROUP BY c.borrowerId
+),
+front_com_msg AS (
+  SELECT fd.template_id, fd.regua_nome, fd.id_cliente, fd.data_disparo,
+    COALESCE(ea.entregues,0)        AS entregues,
+    COALESCE(ea.erros_reais,0)      AS falhas,
+    COALESCE(ea.cancelados,0)       AS cancelados,
+    COALESCE(ea.total_tentativas,0) AS total_tentativas,
+    COALESCE(ea.enviados_wpp,0)     AS enviados_wpp,
+    COALESCE(ea.enviados_sms,0)     AS enviados_sms,
+    COALESCE(ea.enviados_push,0)    AS enviados_push,
+    COALESCE(ea.enviados_rcs,0)     AS enviados_rcs,
+    COALESCE(cp.valor_originado,0)  AS valor_originado,
+    COALESCE(cp.qtd_contratos,0)    AS qtd_contratos,
+    IF(ea.id_ume_raw IS NULL,1,0)   AS sem_evento
+  FROM front_disparo fd
+  LEFT JOIN eventos_agg ea
+    ON ea.external_person_id = fd.id_cliente
+   AND (ea.id_ume_raw = fd.id_ume_outbound_message
+     OR ea.id_ume_raw = CONCAT(CAST(fd.id_cliente AS STRING), fd.id_ume_outbound_message))
+  LEFT JOIN contratos_pos cp ON cp.id_cliente = fd.id_cliente
+),
+front_dedup AS (
+  SELECT * EXCEPT(rn) FROM (
+    SELECT fcm.*, ROW_NUMBER() OVER (
+      PARTITION BY template_id, id_cliente, data_disparo
+      ORDER BY sem_evento ASC, entregues DESC, total_tentativas DESC
+    ) AS rn FROM front_com_msg fcm
+  ) WHERE rn = 1
+)
+SELECT
+  template_id,
+  ANY_VALUE(regua_nome)              AS regua_nome,
+  COUNT(DISTINCT id_cliente)         AS clientes_unicos,
+  COUNT(*)                           AS disparos,
+  SUM(total_tentativas)              AS total_tentativas,
+  SUM(entregues)                     AS entregues,
+  SUM(falhas)                        AS falhas,
+  SUM(cancelados)                    AS cancelados,
+  SUM(enviados_wpp)                  AS enviados_wpp,
+  SUM(enviados_sms)                  AS enviados_sms,
+  SUM(enviados_push)                 AS enviados_push,
+  SUM(enviados_rcs)                  AS enviados_rcs,
+  COUNTIF(entregues > 0)             AS clientes_atingidos,
+  COUNTIF(qtd_contratos > 0)         AS clientes_com_recompra,
+  SUM(valor_originado)               AS valor_originado,
+  ROUND(100.0*COUNTIF(entregues>0)/COUNT(*),2)                           AS pct_entregue,
+  ROUND(100.0*COUNTIF(falhas>0)/NULLIF(COUNT(*),0),2)                    AS pct_falha,
+  ROUND(100.0*COUNTIF(qtd_contratos>0)/NULLIF(COUNTIF(entregues>0),0),2) AS pct_recompra
+FROM front_dedup
+GROUP BY template_id
+ORDER BY template_id`;
+}
+
+function sqlControle(dataInicio) {
+  const idsPQ = IDS_PQ.join(',');
+  const idsP2 = IDS_P2.join(',');
+  return `
+WITH contratos_pos AS (
+  SELECT c.borrowerId AS id_cliente,
+    SUM(c.principal) AS valor_originado,
+    COUNT(*) AS qtd_contratos
+  FROM \`prd-ume-data.prd_datastore_public.contracts\` c
+  INNER JOIN \`prd-ume-data.prd_datastore_public.proposals\` p
+    ON p.contractId = c.id AND p.wasAccepted = TRUE
+  WHERE c.canceledOn IS NULL AND DATE(c.createdOn) >= '${dataInicio}'
+  GROUP BY c.borrowerId
+)
+SELECT 'PQ' AS regua,
+  COUNT(DISTINCT id_cliente)        AS clientes_unicos,
+  COUNTIF(cp.qtd_contratos > 0)     AS clientes_com_recompra,
+  SUM(COALESCE(cp.valor_originado,0)) AS valor_originado,
+  ROUND(100.0*COUNTIF(cp.qtd_contratos>0)/COUNT(*),2) AS pct_recompra
+FROM UNNEST([${idsPQ}]) AS id_cliente
+LEFT JOIN contratos_pos cp ON cp.id_cliente = id_cliente
+UNION ALL
+SELECT 'P2' AS regua,
+  COUNT(DISTINCT id_cliente)        AS clientes_unicos,
+  COUNTIF(cp.qtd_contratos > 0)     AS clientes_com_recompra,
+  SUM(COALESCE(cp.valor_originado,0)) AS valor_originado,
+  ROUND(100.0*COUNTIF(cp.qtd_contratos>0)/COUNT(*),2) AS pct_recompra
+FROM UNNEST([${idsP2}]) AS id_cliente
+LEFT JOIN contratos_pos cp ON cp.id_cliente = id_cliente`;
+}
+
+// ── Processamento ────────────────────────────────────────────
+function processarFluxos(rows) {
+  const todosMaps = {...FLUXOS_P2,...FLUXOS_PQ};
+  return rows.map(row => {
+    const tid    = row.template_id;
+    const regua  = Object.keys(FLUXOS_PQ).includes(tid) ? 'PQ' : 'P2';
+    const desc   = DESCONTOS[tid] || {cap:0,pct:0};
+    const recomp = parseFloat(row.clientes_com_recompra)||0;
+    const orig   = parseFloat(row.valor_originado)||0;
+    const gasto  = recomp * desc.cap;
+    return {
+      template_id:tid, regua, grupo:todosMaps[tid]||tid,
+      clientes_unicos:parseInt(row.clientes_unicos)||0,
+      disparos:parseInt(row.disparos)||0,
+      entregues:parseInt(row.entregues)||0,
+      falhas:parseInt(row.falhas)||0,
+      enviados_wpp:parseInt(row.enviados_wpp)||0,
+      enviados_sms:parseInt(row.enviados_sms)||0,
+      enviados_push:parseInt(row.enviados_push)||0,
+      enviados_rcs:parseInt(row.enviados_rcs)||0,
+      clientes_com_recompra:recomp,
+      valor_originado:orig, valor_gasto:gasto,
+      roi: gasto > 0 ? orig/gasto : null,
+      pct_entregue:parseFloat(row.pct_entregue)||0,
+      pct_falha:parseFloat(row.pct_falha)||0,
+      pct_recompra:parseFloat(row.pct_recompra)||0,
+    };
+  });
+}
+
+function processarControle(rows) {
+  return rows.map(row => ({
+    regua:row.regua,
+    clientes_unicos:parseInt(row.clientes_unicos)||0,
+    clientes_com_recompra:parseInt(row.clientes_com_recompra)||0,
+    valor_originado:parseFloat(row.valor_originado)||0,
+    pct_recompra:parseFloat(row.pct_recompra)||0,
+  }));
+}
+
+// ── Render ───────────────────────────────────────────────────
+function renderTabela(tipo, rows) {
+  const tbody = document.getElementById('tbody-'+tipo);
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const cor    = CORES[r.grupo]||'#64748B';
+    const roi    = r.roi !== null ? r.roi.toFixed(2)+'x' : '—';
+    const roiCls = r.roi === null ? '' : r.roi >= 1 ? 'roi-pos' : 'roi-neg';
+    tbody.innerHTML += `<tr>
+      <td><span class="regua-pill" style="background:${cor}22;color:${cor}">${r.grupo}</span></td>
+      <td class="mono">${fmt(r.clientes_unicos)}</td>
+      <td class="mono">${fmt(r.disparos)}</td>
+      <td class="mono">${fmt(r.entregues)}</td>
+      <td class="mono" style="color:#DC2626">${fmt(r.falhas)}</td>
+      <td class="mono">${r.pct_entregue.toFixed(1)}%</td>
+      <td class="mono">${fmt(r.clientes_com_recompra)}</td>
+      <td class="mono">${r.pct_recompra.toFixed(1)}%</td>
+      <td class="mono">R$ ${fmtR(r.valor_originado)}</td>
+      <td class="mono">R$ ${fmtR(r.valor_gasto)}</td>
+      <td class="mono ${roiCls}">${roi}</td>
+      <td class="mono">${fmt(r.enviados_wpp)}</td>
+      <td class="mono">${fmt(r.enviados_sms)}</td>
+      <td class="mono">${fmt(r.enviados_push)}</td>
+      <td class="mono">${fmt(r.enviados_rcs)}</td>
+    </tr>`;
+  });
+}
+
+function renderControle(tipo, ctrl) {
+  document.getElementById('ctrl-'+tipo+'-n').textContent = fmt(ctrl.clientes_unicos||0);
+  const cor = '#94A3B8';
+  document.getElementById('ctrl-'+tipo+'-cards').innerHTML =
+    kpi('Clientes', fmt(ctrl.clientes_unicos||0), '', cor) +
+    kpi('Recompraram', fmt(ctrl.clientes_com_recompra||0), (ctrl.pct_recompra||0).toFixed(1)+'% do grupo', cor) +
+    kpi('Valor Originado', 'R$ '+fmtR(ctrl.valor_originado||0), 'Sem desconto aplicado', cor);
+}
+
+function kpi(label, valor, sub, cor) {
+  return `<div class="kpi-card" style="border-top:3px solid ${cor}">
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-num" style="color:${cor}">${valor}</div>
+    <div class="kpi-pct">${sub}</div>
+  </div>`;
+}
+
+function renderCharts(tipo, rows, ctrl) {
+  const labels     = rows.map(r => r.grupo);
+  const cores      = rows.map(r => CORES[r.grupo]||'#64748B');
+  const entrega    = rows.map(r => r.pct_entregue);
+  const labelsComp = [...labels,'Controle'];
+  const valsComp   = [...rows.map(r => r.pct_recompra), ctrl.pct_recompra||0];
+  const coresComp  = [...cores,'#94A3B8'];
+
+  ['chart-'+tipo+'-entrega','chart-'+tipo+'-recompra'].forEach(id => {
+    if (charts[id]) charts[id].destroy();
+  });
+  charts['chart-'+tipo+'-entrega']  = barChart('chart-'+tipo+'-entrega',  labels,      entrega,   cores,     '%');
+  charts['chart-'+tipo+'-recompra'] = barChart('chart-'+tipo+'-recompra', labelsComp,  valsComp,  coresComp, '%');
+}
+
+function barChart(id, labels, data, cores, suffix) {
+  return new Chart(document.getElementById(id), {
+    type:'bar',
+    data:{labels,datasets:[{data,backgroundColor:cores,borderRadius:6}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+suffix}}}}
+  });
+}
+
+function switchTab(tipo, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-p2').style.display = tipo==='p2'?'block':'none';
+  document.getElementById('panel-pq').style.display = tipo==='pq'?'block':'none';
+  btn.classList.add('active');
+}
+
+function showError(msg) {
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  alert('Erro: ' + msg);
+}
+
+function fmt(n)  { return Number(n).toLocaleString('pt-BR'); }
+function fmtR(n) { return Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+// Inicializa Google Auth quando a lib carregar
+window.onload = () => initGoogleAuth();
+</script>
+
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>
